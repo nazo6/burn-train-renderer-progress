@@ -4,11 +4,11 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-burn-train = { version = "0.21.0-pre.1", default-features = false }
+burn-train = { version = "0.20.1", default-features = false }
 indicatif = "0.18"
 
 [dev-dependencies]
-burn = { version = "0.21.0-pre.1", features = [
+burn = { version = "0.20.1", features = [
   "dataset",
   "ndarray",
   "train",

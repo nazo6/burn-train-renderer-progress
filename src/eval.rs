@@ -2,9 +2,7 @@ use std::collections::HashMap;
 
 use burn_train::{
     metric::MetricId,
-    renderer::{
-        EvaluationName, EvaluationProgress, MetricState, MetricsRendererEvaluation, ProgressType,
-    },
+    renderer::{EvaluationName, EvaluationProgress, MetricState, MetricsRendererEvaluation},
 };
 use indicatif::ProgressBar;
 
@@ -31,10 +29,10 @@ impl ProgressBarRenderer {
 }
 
 impl MetricsRendererEvaluation for ProgressBarRenderer {
-    fn update_test(&mut self, name: EvaluationName, state: MetricState) {
+    fn update_test(&mut self, _name: EvaluationName, state: MetricState) {
         self.init_eval_state();
         let es = self.eval_state.as_mut().unwrap();
-        es.name = name.to_string();
+        es.name = "Test".to_string();
 
         match state {
             MetricState::Generic(entry) => {
@@ -48,7 +46,7 @@ impl MetricsRendererEvaluation for ProgressBarRenderer {
         }
     }
 
-    fn render_test(&mut self, item: EvaluationProgress, _progress_indicators: Vec<ProgressType>) {
+    fn render_test(&mut self, item: EvaluationProgress) {
         self.init_eval_state();
         let es = self.eval_state.as_ref().unwrap();
 

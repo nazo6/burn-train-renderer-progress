@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use burn_train::LearnerSummary;
 use burn_train::metric::MetricId;
-use burn_train::renderer::{MetricState, MetricsRendererTraining, ProgressType, TrainingProgress};
+use burn_train::renderer::{MetricState, MetricsRendererTraining, TrainingProgress};
 use indicatif::{MultiProgress, ProgressBar};
 
 use crate::ProgressBarRenderer;
@@ -82,53 +82,47 @@ impl MetricsRendererTraining for ProgressBarRenderer {
         }
     }
 
-    fn render_train(&mut self, item: TrainingProgress, _progress_indicators: Vec<ProgressType>) {
+    fn render_train(&mut self, item: TrainingProgress) {
         self.init_train_state();
 
         if self.config.reset_on_global_progress {
             let ts = self.train_state.as_mut().unwrap();
-            if ts.global_bar.position() != item.global_progress.items_processed as u64 {
+            if ts.global_bar.position() != item.epoch as u64 {
                 ts.reset_bars();
             }
         }
 
         let ts = self.train_state.as_ref().unwrap();
 
-        ts.global_bar
-            .set_length(item.global_progress.items_total as u64);
-        ts.global_bar
-            .set_position(item.global_progress.items_processed as u64);
+        ts.global_bar.set_length(item.epoch_total as u64);
+        ts.global_bar.set_position(item.epoch as u64);
 
-        if let Some(progress) = item.progress {
-            ts.train_bar.set_length(progress.items_total as u64);
-            ts.train_bar.set_position(progress.items_processed as u64);
-        }
+        ts.train_bar.set_length(item.progress.items_total as u64);
+        ts.train_bar
+            .set_position(item.progress.items_processed as u64);
         self.update_message(&ts.train_bar, "Train", &ts.train_metrics);
     }
 
-    fn render_valid(&mut self, item: TrainingProgress, _progress_indicators: Vec<ProgressType>) {
+    fn render_valid(&mut self, item: TrainingProgress) {
         self.init_train_state();
 
         if self.config.reset_on_global_progress {
             let ts = self.train_state.as_mut().unwrap();
-            if ts.global_bar.position() != item.global_progress.items_processed as u64 {
+            if ts.global_bar.position() != item.epoch as u64 {
                 ts.reset_bars();
             }
         }
 
         let ts = self.train_state.as_ref().unwrap();
 
-        ts.global_bar
-            .set_length(item.global_progress.items_total as u64);
-        ts.global_bar
-            .set_position(item.global_progress.items_processed as u64);
+        ts.global_bar.set_length(item.epoch_total as u64);
+        ts.global_bar.set_position(item.epoch as u64);
 
-        if let Some(progress) = item.progress {
-            ts.valid_bar.set_length(progress.items_total as u64);
-            ts.valid_bar.set_position(progress.items_processed as u64);
+        ts.valid_bar.set_length(item.progress.items_total as u64);
+        ts.valid_bar
+            .set_position(item.progress.items_processed as u64);
 
-            self.update_message(&ts.valid_bar, "Valid", &ts.valid_metrics);
-        }
+        self.update_message(&ts.valid_bar, "Valid", &ts.valid_metrics);
     }
 
     fn on_train_end(
